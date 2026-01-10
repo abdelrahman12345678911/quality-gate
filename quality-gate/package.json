@@ -1,19 +1,25 @@
 {
   "name": "quality-gate",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "main": "dist/index.js",
+  "bin": {
+    "quality-gate": "./dist/cli.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest",
+    "stats": "echo 'Stats not implemented'",
+    "report": "echo 'Report not implemented'"
+  },
   "devDependencies": {
-    "commander": "^14.0.2",
-    "glob": "^13.0.0",
-    "minimatch": "^10.1.1",
-    "playwright": "^1.57.0",
-    "typescript": "^5.9.3"
+    "@types/node": "^20.19.28",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "dependencies": {
+    "commander": "^11.0.0",
+    "glob": "^10.0.0",
+    "playwright": "^1.40.0"
   }
 }
