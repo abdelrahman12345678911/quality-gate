@@ -1,7 +1,8 @@
+#!/usr/bin/env node
 import { Command } from 'commander';
 import { runQualityGate } from './quality-gate';
 import { CLIOptions } from './types';
-import * as path from 'path';
+import { resolve } from 'path';
 
 const program = new Command();
 
@@ -14,7 +15,7 @@ program
   .option('-s, --skip <checks>', 'Skip checks (comma-separated)', '')
   .option('-t, --timeout <ms>', 'Runtime test timeout', '30000')
   .option('-v, --verbose', 'Verbose output', false)
-  .action(async (gamePath, opts) => {
+  .action(async (gamePath: string, opts: any) => {
     try {
       const options: CLIOptions = {
         fix: opts.fix,
@@ -24,7 +25,7 @@ program
         verbose: opts.verbose
       };
 
-      const result = await runQualityGate(path.resolve(gamePath), options);
+      const result = await runQualityGate(resolve(gamePath), options);
 
       if (options.json) {
         console.log(JSON.stringify(result, null, 2));
@@ -33,13 +34,13 @@ program
       }
 
       process.exit(result.passed ? 0 : 1);
-    } catch (error) {
-      console.error('Error:', error);
+    } catch (error: any) {
+      console.error('Error:', error.message || error);
       process.exit(2);
     }
   });
 
-function printHumanReadable(result: any) {
+function printHumanReadable(result: any): void {
   console.log('\n════════════════════════════════════════════════════════════');
   console.log('                    QUALITY GATE REPORT');
   console.log('════════════════════════════════════════════════════════════\n');
@@ -55,7 +56,8 @@ function printHumanReadable(result: any) {
     console.log('✅ No issues found');
   } else {
     result.checks.safety.issues.forEach((issue: any) => {
-      console.log(`${issue.severity === 'CRITICAL' ? '❌' : '⚠️'} ${issue.severity}: ${issue.pattern}`);
+      const icon = issue.severity === 'CRITICAL' ? '❌' : '⚠️';
+      console.log(`${icon} ${issue.severity}: ${issue.pattern}`);
       console.log(`   📍 ${issue.file}:${issue.line}:${issue.column}`);
       console.log(`   💻 ${issue.snippet}\n`);
     });
@@ -65,20 +67,22 @@ function printHumanReadable(result: any) {
   console.log('                     RUNTIME TEST');
   console.log('────────────────────────────────────────────────────────────\n');
 
-  console.log(`${result.checks.runtime.passed ? '✅' : '❌'} Load time: ${result.checks.runtime.loadTimeMs}ms`);
-  console.log(`${result.checks.runtime.canvasFound ? '✅' : '❌'} Canvas found`);
-  console.log(`${result.checks.runtime.consoleErrors.length === 0 ? '✅' : '❌'} Console errors: ${result.checks.runtime.consoleErrors.length}`);
-  console.log(`${result.checks.runtime.uncaughtExceptions.length === 0 ? '✅' : '❌'} Exceptions: ${result.checks.runtime.uncaughtExceptions.length}`);
+  const rt = result.checks.runtime;
+  console.log(`${rt.passed ? '✅' : '❌'} Load time: ${rt.loadTimeMs}ms`);
+  console.log(`${rt.canvasFound ? '✅' : '❌'} Canvas found`);
+  console.log(`${rt.consoleErrors.length === 0 ? '✅' : '❌'} Console errors: ${rt.consoleErrors.length}`);
+  console.log(`${rt.uncaughtExceptions.length === 0 ? '✅' : '❌'} Exceptions: ${rt.uncaughtExceptions.length}`);
 
   console.log('\n────────────────────────────────────────────────────────────');
   console.log('                   DETERMINISM CHECK');
   console.log('────────────────────────────────────────────────────────────\n');
 
-  console.log(`${result.checks.determinism.seedingMechanismFound ? '✅' : '❌'} Seeding mechanism: ${result.checks.determinism.seedingMechanismFound}`);
-  console.log(`Random calls: ${result.checks.determinism.randomCallsDetected}`);
-  console.log(`${result.checks.determinism.isReproducible ? '✅' : '❌'} Reproducible: ${result.checks.determinism.isReproducible}`);
+  const det = result.checks.determinism;
+  console.log(`${det.seedingMechanismFound ? '✅' : '❌'} Seeding mechanism: ${det.seedingMechanismFound}`);
+  console.log(`Random calls: ${det.randomCallsDetected}`);
+  console.log(`${det.isReproducible ? '✅' : '❌'} Reproducible: ${det.isReproducible}`);
 
-  if (result.fixes.length > 0) {
+  if (result.fixes && result.fixes.length > 0) {
     console.log('\n────────────────────────────────────────────────────────────');
     console.log('                       FIXES APPLIED');
     console.log('────────────────────────────────────────────────────────────\n');
