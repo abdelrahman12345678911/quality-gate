@@ -28,8 +28,15 @@ async function runQualityGate(gamePath, options) {
         ? { randomCallsDetected: 0, seedingMechanismFound: true, isReproducible: true }
         : await (0, determinism_1.determinismCheck)(gamePath);
     const totalTimeMs = Date.now() - startTime;
+    // FIXED: Proper pass/fail criteria
+    // - Safety: No issues at all (including MEDIUM severity)
+    // - Runtime: Must pass (no errors/exceptions)
+    // - Determinism: Must be reproducible
+    const passed = safety.issues.length === 0 &&
+        runtime.passed &&
+        determinism.isReproducible;
     return {
-        passed: safety.passed && runtime.passed && determinism.isReproducible,
+        passed,
         iterations: 1,
         totalTimeMs,
         checks: {

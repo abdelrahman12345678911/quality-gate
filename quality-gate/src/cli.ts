@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+
 import { Command } from 'commander';
 import { runQualityGate } from './quality-gate';
 import { CLIOptions } from './types';

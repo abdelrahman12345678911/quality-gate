@@ -67,8 +67,17 @@ const SEED_INJECTION = `
 `;
 async function injectRandomSeed(gamePath) {
     const indexPath = path.join(gamePath, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+        return {
+            file: 'index.html',
+            fixer: 'RandomSeeder',
+            applied: false,
+            changes: 'index.html not found'
+        };
+    }
     let content = fs.readFileSync(indexPath, 'utf-8');
-    if (content.includes('mulberry32')) {
+    // Check if seed already injected
+    if (content.includes('mulberry32') || content.includes('__GAME_SEED')) {
         return {
             file: 'index.html',
             fixer: 'RandomSeeder',
@@ -77,11 +86,15 @@ async function injectRandomSeed(gamePath) {
         };
     }
     const scriptTag = `<script>${SEED_INJECTION}</script>`;
+    // Inject at the earliest possible point for maximum effect
     if (content.includes('<head>')) {
         content = content.replace('<head>', `<head>\n${scriptTag}`);
     }
     else if (content.includes('<body>')) {
-        content = content.replace('<body>', `<body>\n${scriptTag}`);
+        content = content.replace('<body>', `${scriptTag}\n<body>`);
+    }
+    else if (content.includes('<html>')) {
+        content = content.replace('<html>', `<html>\n${scriptTag}`);
     }
     else {
         content = scriptTag + '\n' + content;

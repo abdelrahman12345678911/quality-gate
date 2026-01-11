@@ -38,19 +38,35 @@ const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const glob_1 = require("glob");
 const SEED_LIBRARIES = ['seedrandom', 'chance', 'mersenne-twister', 'random-seed'];
+const SEED_INDICATORS = ['__GAME_SEED', 'mulberry32', 'Math.random = ', 'seedrandom'];
 async function determinismCheck(gamePath) {
-    const files = await (0, glob_1.glob)('**/*.{js,ts,mjs}', {
+    // Check both JS and HTML files
+    const jsFiles = await (0, glob_1.glob)('**/*.{js,ts,mjs}', {
         cwd: gamePath,
         ignore: ['node_modules/**', 'dist/**', '*.min.js']
     });
+    const htmlFiles = await (0, glob_1.glob)('**/*.html', {
+        cwd: gamePath,
+        ignore: ['node_modules/**', 'dist/**']
+    });
     let randomCallsDetected = 0;
     let seedingMechanismFound = false;
-    for (const file of files) {
+    // Check JS files for Math.random() and seed mechanisms
+    for (const file of jsFiles) {
         const filePath = path.join(gamePath, file);
         const content = fs.readFileSync(filePath, 'utf-8');
         const randomCalls = content.match(/Math\.random\s*\(\s*\)/g) || [];
         randomCallsDetected += randomCalls.length;
-        if (SEED_LIBRARIES.some(lib => content.includes(lib)) || content.includes('__GAME_SEED')) {
+        if (SEED_LIBRARIES.some(lib => content.includes(lib)) ||
+            SEED_INDICATORS.some(indicator => content.includes(indicator))) {
+            seedingMechanismFound = true;
+        }
+    }
+    // Check HTML files for injected seed (important for --fix detection)
+    for (const file of htmlFiles) {
+        const filePath = path.join(gamePath, file);
+        const content = fs.readFileSync(filePath, 'utf-8');
+        if (SEED_INDICATORS.some(indicator => content.includes(indicator))) {
             seedingMechanismFound = true;
         }
     }

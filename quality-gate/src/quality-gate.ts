@@ -13,7 +13,7 @@ export async function runQualityGate(
   const startTime = Date.now();
   const fixes = [];
 
-  // Apply fixes if requested
+  
   if (options.fix) {
     const debugFixes = await removeDebugCode(gamePath);
     const htmlFixes = await sanitizeInnerHTML(gamePath);
@@ -21,7 +21,7 @@ export async function runQualityGate(
     fixes.push(...debugFixes, ...htmlFixes, seedFix);
   }
 
-  // Run checks
+  
   const safety = options.skip.includes('safety') 
     ? { passed: true, issues: [] }
     : await safetyScan(gamePath);
@@ -36,8 +36,14 @@ export async function runQualityGate(
 
   const totalTimeMs = Date.now() - startTime;
 
+  
+  const passed = 
+    safety.issues.length === 0 && 
+    runtime.passed && 
+    determinism.isReproducible;
+
   return {
-    passed: safety.passed && runtime.passed && determinism.isReproducible,
+    passed,
     iterations: 1,
     totalTimeMs,
     checks: {
