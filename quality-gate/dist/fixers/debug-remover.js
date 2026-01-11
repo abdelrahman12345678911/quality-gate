@@ -47,12 +47,11 @@ async function removeDebugCode(gamePath) {
         const filePath = path.join(gamePath, file);
         let content = fs.readFileSync(filePath, 'utf-8');
         const original = content;
-        // Remove console statements - more aggressive pattern
-        // Handles: console.log(), console.debug(), console.info(), console.warn(), console.error()
+        
         content = content.replace(/console\.(log|debug|info|warn|error)\s*\([^)]*\)\s*;?/g, '');
-        // Remove debugger statements - catches debugger anywhere, not just at line start
+        
         content = content.replace(/\bdebugger\b\s*;?/g, '');
-        // Clean up multiple blank lines (more than 2 consecutive)
+        
         content = content.replace(/\n\s*\n\s*\n/g, '\n\n');
         if (content !== original) {
             fs.writeFileSync(filePath, content, 'utf-8');

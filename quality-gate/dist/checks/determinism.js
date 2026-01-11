@@ -40,7 +40,7 @@ const glob_1 = require("glob");
 const SEED_LIBRARIES = ['seedrandom', 'chance', 'mersenne-twister', 'random-seed'];
 const SEED_INDICATORS = ['__GAME_SEED', 'mulberry32', 'Math.random = ', 'seedrandom'];
 async function determinismCheck(gamePath) {
-    // Check both JS and HTML files
+    
     const jsFiles = await (0, glob_1.glob)('**/*.{js,ts,mjs}', {
         cwd: gamePath,
         ignore: ['node_modules/**', 'dist/**', '*.min.js']
@@ -51,7 +51,7 @@ async function determinismCheck(gamePath) {
     });
     let randomCallsDetected = 0;
     let seedingMechanismFound = false;
-    // Check JS files for Math.random() and seed mechanisms
+    
     for (const file of jsFiles) {
         const filePath = path.join(gamePath, file);
         const content = fs.readFileSync(filePath, 'utf-8');
@@ -62,7 +62,7 @@ async function determinismCheck(gamePath) {
             seedingMechanismFound = true;
         }
     }
-    // Check HTML files for injected seed (important for --fix detection)
+    
     for (const file of htmlFiles) {
         const filePath = path.join(gamePath, file);
         const content = fs.readFileSync(filePath, 'utf-8');
